@@ -1,40 +1,159 @@
-# 📋 Django Trello Clone (Kanban Board)
+# Boardify — Interactive Dynamic Task Dashboard
 
-A feature-rich, collaborative project management web application inspired by Trello, built with **Django**. This application allows users to organize tasks, manage projects through Kanban boards (To Do, In Progress, Done), and collaborate efficiently with a smooth user experience.
+A full-stack Kanban task management platform built with React (Vite) and Django REST Framework. Boardify allows users to manage projects, organize tasks, and track progress through an interactive dashboard.
 
----
+## Features
 
-## 🌟 Features
+- User registration and JWT authentication
+- Create, read, update, and delete boards
+- Create, read, update, and delete lists
+- Create, read, update, and delete tasks
+- Interactive drag-and-drop task management
+- Persistent database storage
+- User-specific data access and authorization
+- Django administration panel
 
-- **Kanban Board Management:** Create, update, and organize tasks across different workflow stages (e.g., To Do, In Progress, Completed).
-- **Drag-and-Drop / Interactive Interface:** Seamless task movement and status updates.
-- **Board & Card Organization:** Group tasks into lists and boards for different projects or teams.
-- **User Authentication & Authorization:** Secure registration, login, and role-based access so users can manage their own private or shared boards.
-- **Task Details & Deadlines:** Add descriptions, priority levels, and due dates to cards.
-- **Admin Dashboard:** Fully integrated Django admin panel for managing users, boards, and database records.
+## Technology Stack
 
----
+| Component | Technology |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| UI | CSS |
+| Drag and Drop | dnd-kit |
+| API Communication | Async/Await, Fetch API |
+| Backend | Python, Django, Django REST Framework |
+| Authentication | JWT, SimpleJWT |
+| Database | SQLite |
 
-## 🛠️ Tech Stack
-
-- **Backend:** Python, Django
-- **Frontend:** HTML5, CSS3, JavaScript, Tailwind CSS / Bootstrap
-- **Database:** SQLite (Development) / PostgreSQL (Production ready)
-- **Deployment:** PythonAnywhere / Render / Vercel
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
 Django-Trello-project/
 │
-├── core/                   # Main project configuration and settings
-├── boards/                 # App for handling boards, lists, and Kanban columns
-├── tasks/                  # App for managing cards, comments, and task states
-├── users/                  # App for user authentication and profiles
-├── templates/              # HTML frontend templates
-├── static/                 # CSS, JavaScript, and image assets
-├── db.sqlite3              # Local SQLite database
-├── manage.py               # Django command-line utility
-└── requirements.txt        # Project dependencies
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── .env.example
+│
+├── my_trello/
+│   ├── board/
+│   ├── list/
+│   ├── task/
+│   ├── my_trello/
+│   └── manage.py
+│
+├── requirements.txt
+└── README.md
+```
+
+## Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Tawhid-01/Django-Trello-project.git
+cd Django-Trello-project
+```
+
+### 2. Backend setup
+
+```bash
+python -m venv .venv
+```
+
+Windows:
+
+```powershell
+.venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Navigate to the Django project:
+
+```bash
+cd my_trello
+python manage.py migrate
+python manage.py runserver
+```
+
+Backend URL: `http://127.0.0.1:8000/`
+
+### 3. Frontend setup
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+```
+
+Create a `.env` file using `.env.example` and configure the API URL if necessary.
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Frontend URL: `http://localhost:5173/`
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/register/` | Register user |
+| POST | `/api/auth/login/` | User login |
+| POST | `/api/auth/refresh/` | Refresh JWT token |
+| GET, POST | `/api/boards/` | Retrieve and create boards |
+| GET, PUT, PATCH, DELETE | `/api/boards/{id}/` | Manage individual boards |
+| GET, POST | `/api/lists/` | Retrieve and create lists |
+| GET, PUT, PATCH, DELETE | `/api/lists/{id}/` | Manage individual lists |
+| GET, POST | `/api/tasks/` | Retrieve and create tasks |
+| GET, PUT, PATCH, DELETE | `/api/tasks/{id}/` | Manage individual tasks |
+
+All board, list, and task endpoints require authentication.
+
+## CRUD Operations
+
+- **Create:** Users can create boards, lists, and tasks.
+- **Read:** Dashboard data is retrieved from the backend API.
+- **Update:** Users can edit task details and move tasks between lists.
+- **Delete:** Users can delete boards, lists, and tasks.
+
+The backend uses authenticated user ownership checks to protect private project data.
+
+## Security
+
+- JWT-based authentication.
+- Django password hashing.
+- Authenticated API access.
+- User-specific data filtering.
+- Parent-object ownership validation.
+
+## Database
+
+SQLite is used for local development. Django migrations manage database schema changes.
+
+## Future Improvements
+
+- Automated backend and frontend tests.
+- Improved API documentation with Swagger.
+- Real-time collaboration.
+- Task priority and deadline notifications.
+- Production deployment.
+
+## Author
+
+**MD Tawhid**
+
+GitHub: https://github.com/Tawhid-01
+
+---
+
+*Built as a full-stack development project to demonstrate frontend-backend integration, REST API development, authentication, and database CRUD operations.*

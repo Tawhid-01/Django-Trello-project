@@ -1,13 +1,11 @@
 from rest_framework.routers import DefaultRouter
 from django.urls import path, include
-
-from .views import *
+from .views import ListViewSet, ListTaskAPIView
 
 router = DefaultRouter()
-router.register(r'lists', ListViewSet)
+router.register(r'lists', ListViewSet, basename='list')
 
-urlpatterns = router.urls
-
-urlpatterns =urlpatterns+[
-    path('lists/<int:list_id>/tasks/', ListTaskAPIView.as_view()),
+urlpatterns = [
+    path('', include(router.urls)),
+    path('lists/<int:list_id>/tasks/', ListTaskAPIView.as_view(), name='list-tasks'),
 ]

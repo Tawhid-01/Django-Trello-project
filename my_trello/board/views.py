@@ -45,21 +45,18 @@ class BoardViewSet(ModelViewSet):
 
 class BoardListAPIView(ListCreateAPIView):
     serializer_class = ListSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_board(self):
+        board = Board.objects.filter(pk=self.kwargs['board_id'], owner=self.request.user).first()
+        if board is None:
+            raise PermissionDenied("Board not found or you do not have access to it.")
+        return board
 
     def get_queryset(self):
-        board_id = self.kwargs['board_id']
-        board = Board.objects.filter(id=board_id,owner=self.request.user).first()
+        return List.objects.filter(board=self.get_board()).order_by('id')
 
-        if not board:
-           raise PermissionDenied("You do not have permission to own this board")
-        return List.objects.filter(board=board)
-    
     def perform_create(self, serializer):
-        board_id = self.kwargs['board_id']
-        board = Board.objects.filter(id=board_id,owner=self.request.user).first()
-
-        if not board:
-           raise PermissionDenied("You do not have permission to own this board")
-        serializer.save(board=board)
+        serializer.save(board=self.get_board())
         
     

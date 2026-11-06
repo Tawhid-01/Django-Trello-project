@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 # Create your models here.
 class Board(models.Model):
     name = models.CharField(max_length=100,blank=False)
-    description = models.TextField(blank=False)
+    description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_archived = models.BooleanField(default=True)

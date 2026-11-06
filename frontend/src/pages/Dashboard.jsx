@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { DndContext, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -83,6 +83,9 @@ const fetchBoards = async (token) => {
       if (res.ok) {
         const boardLists = await res.json();
         setLists(boardLists);
+        const taskResponses = await Promise.all(boardLists.map(list => fetch(`${API_BASE_URL}/lists/${list.id}/tasks/`, { headers: { 'Authorization': `Bearer ${accessToken}` } })));
+        const taskData = await Promise.all(taskResponses.map(async response => response.ok ? response.json() : []));
+        setTasks(taskData.flat());
       }
     } catch (err) { console.error(err); }
   };
@@ -143,34 +146,68 @@ const fetchBoards = async (token) => {
     } catch (err) { console.error(err); }
   };
 
-  const handleDeleteList = (listId) => {
-    setLists(lists.filter(l => l.id !== listId));
-    setTasks(tasks.filter(t => t.list !== listId));
+  const handleDeleteList = async (listId) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/lists/${listId}/`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${accessToken}` } });
+      if (res.ok) {
+        setLists(prev => prev.filter(item => item.id !== listId));
+        setTasks(prev => prev.filter(task => task.list !== listId));
+      }
+    } catch (err) { console.error('Could not delete list:', err); }
   };
 
-  const handleCreateTask = (listId) => {
+  const handleCreateTask = async (listId) => {
     const title = newTaskTitles[listId];
     if (!title || !title.trim()) return;
-    const newTask = {
-      id: `task-${Date.now()}`,
-      list: listId,
-      title: title,
-      description: newTaskDescs[listId] || '',
-      due_date: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0]
-    };
-    setTasks([...tasks, newTask]);
-    setNewTaskTitles({ ...newTaskTitles, [listId]: '' });
-    setNewTaskDescs({ ...newTaskDescs, [listId]: '' });
+    try {
+      const res = await fetch(`${API_BASE_URL}/lists/${listId}/tasks/`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
+        body: JSON.stringify({ title: title.trim(), description: newTaskDescs[listId] || '' })
+      });
+      if (!res.ok) throw new Error('Task creation failed');
+      const created = await res.json();
+      setTasks(prev => [...prev, created]);
+      setNewTaskTitles(prev => ({ ...prev, [listId]: '' }));
+      setNewTaskDescs(prev => ({ ...prev, [listId]: '' }));
+    } catch (err) { console.error(err); }
   };
 
-  const handleDeleteTask = (taskId) => {
-    setTasks(prevTasks => prevTasks.filter(t => t.id !== taskId));
+  const handleDeleteTask = async (taskId) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/tasks/${taskId}/`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${accessToken}` } });
+      if (res.ok) setTasks(prev => prev.filter(task => task.id !== taskId));
+    } catch (err) { console.error('Could not delete task:', err); }
   };
 
-  const handleDragEnd = (event) => {
+  const handleEditTask = async (task) => {
+    const title = window.prompt('Update task title:', task.title);
+    if (title === null || !title.trim()) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/tasks/${task.id}/`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
+        body: JSON.stringify({ title: title.trim() })
+      });
+      if (!res.ok) throw new Error('Task update failed');
+      const updated = await res.json();
+      setTasks(prev => prev.map(item => item.id === updated.id ? updated : item));
+    } catch (err) { console.error(err); }
+  };
+
+  const handleDragEnd = async (event) => {
     const { active, over } = event;
     if (!over) return;
-    setTasks(prevTasks => prevTasks.map(t => t.id === active.id ? { ...t, list: Number(over.id) } : t));
+    const task = tasks.find(item => item.id === active.id);
+    const targetListId = Number(over.id);
+    if (!task || task.list === targetListId) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/tasks/${task.id}/`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
+        body: JSON.stringify({ list: targetListId })
+      });
+      if (!res.ok) throw new Error('Could not move task');
+      const updated = await res.json();
+      setTasks(prev => prev.map(item => item.id === updated.id ? updated : item));
+    } catch (err) { console.error(err); }
   };
 
   if (!accessToken) return null;
@@ -255,7 +292,7 @@ const fetchBoards = async (token) => {
                       <DroppableList list={list}>
                         {listTasks.map(task => (
                           /* Utilizing the imported DraggableTask component */
-                          <DraggableTask key={task.id} task={task} onDelete={handleDeleteTask} />
+                          <DraggableTask key={task.id} task={task} onDelete={handleDeleteTask} onEdit={handleEditTask} />
                         ))}
                         {listTasks.length === 0 && (
                           <div className="text-center py-6 border border-dashed border-slate-800/40 rounded-xl pointer-events-none">

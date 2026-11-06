@@ -5,7 +5,7 @@ from list.models import List
 
 class Task(models.Model):
     title = models.CharField(max_length=230,blank=False)
-    description = models.TextField(blank=False)
+    description = models.TextField(blank=True)
     due_date = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

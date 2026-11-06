@@ -1,8 +1,8 @@
 import React from 'react';
 import { useDraggable } from '@dnd-kit/core';
-import { Trash2, Clock } from 'lucide-react';
+import { Trash2, Clock, Pencil } from 'lucide-react';
 
-export default function DraggableTask({ task, onDelete }) {
+export default function DraggableTask({ task, onDelete, onEdit }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
   });
@@ -27,6 +27,8 @@ export default function DraggableTask({ task, onDelete }) {
           {task.title}
         </h4>
         
+        <div className="flex items-center gap-1 absolute top-2.5 right-2.5 z-10">
+        <button data-no-dnd="true" onClick={(e) => { e.stopPropagation(); e.preventDefault(); onEdit?.(task); }} className="opacity-0 group-hover/task:opacity-100 p-1 hover:bg-indigo-500/20 text-slate-500 hover:text-indigo-300 rounded transition" title="Edit task"><Pencil className="w-3.5 h-3.5 pointer-events-none" /></button>
         {/* Delete Trigger Button */}
         <button
           data-no-dnd="true"
@@ -35,11 +37,12 @@ export default function DraggableTask({ task, onDelete }) {
             e.preventDefault();
             onDelete(task.id);
           }}
-          className="opacity-0 group-hover/task:opacity-100 p-1 hover:bg-red-500/20 text-slate-500 hover:text-red-400 rounded transition absolute top-2.5 right-2.5 z-10 cursor-pointer"
+          className="opacity-0 group-hover/task:opacity-100 p-1 hover:bg-red-500/20 text-slate-500 hover:text-red-400 rounded transition cursor-pointer"
           title="Delete Task"
         >
           <Trash2 className="w-3.5 h-3.5 pointer-events-none" />
         </button>
+        </div>
       </div>
 
       <p className="text-xs text-slate-400 line-clamp-2 mb-3 leading-relaxed">
